@@ -33,8 +33,6 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return ;
-
     }
 
     @Override
@@ -92,7 +90,14 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
         try(Connection conn = dbConnector.getConnection();
             PreparedStatement psmt = conn.prepareStatement(sql)){
             ResultSet rs = psmt.executeQuery();
-            //objectmapper jackson
+            if(rs.next()){
+                return new WiseSaying(
+                        rs.getInt("id"),
+                        rs.getString("content"),
+                        rs.getString("author")
+                );
+            }
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -102,7 +107,15 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public void delete(WiseSaying w) {
+        String sql = "DELETE FROM wisesaying WHERE id = ? ";
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+            psmt.setInt(1,w.getId());
+            int rs = psmt.executeUpdate();
 
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
