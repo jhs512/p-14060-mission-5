@@ -4,10 +4,8 @@ import com.back.domain.Page;
 import com.back.domain.wiseSaying.entity.WiseSaying;
 import com.back.standard.util.DBConnector;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class WiseSayingDbRepository implements WiseSayingRepository {
@@ -21,12 +19,17 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
     public void create(WiseSaying w) {
         String sql = "INSERT INTO wisesaying SET author = ?, content = ? ";
         try(Connection conn = dbConnector.getConnection();
-            PreparedStatement psmt = conn.prepareStatement(sql)){
+            PreparedStatement psmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
             psmt.setString(1,w.getAuthor());
             psmt.setString(2,w.getContent());
-            int rs = psmt.executeUpdate();
-            w.setId(rs);
-
+            int changedCnt = psmt.executeUpdate();
+            if (changedCnt > 0) {
+                try (ResultSet rs = psmt.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        w.setId(rs.getInt(1));
+                    }
+                }
+            }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -42,16 +45,24 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
     @Override
     public List<WiseSaying> findAll() {
         String sql = "SELECT * FROM wisesaying";
+        List<WiseSaying> ls = new ArrayList<>();
         try(Connection conn = dbConnector.getConnection();
             PreparedStatement psmt = conn.prepareStatement(sql)){
             ResultSet rs = psmt.executeQuery();
-            //objectmapper jackson
-            System.out.println("sdfsdfsdfsdsdf");
+
+            while(rs.next()){
+                WiseSaying w = new WiseSaying(
+                        rs.getInt("id"),
+                        rs.getString("content"),
+                        rs.getString("author")
+                );
+                ls.add(w);
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return List.of();
+        return ls;
     }
 
     @Override
@@ -84,6 +95,12 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
     }
 
     public void truncateTable() {
-
+        String sql = "TRUNCATE wisesaying";
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+            boolean rs = psmt.execute();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
