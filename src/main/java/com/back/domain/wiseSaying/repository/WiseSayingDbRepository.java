@@ -39,12 +39,33 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public List<WiseSaying> findAll(Page page) {
-        return List.of();
+        String sql = "SELECT * FROM wisesaying ORDER BY id DESC LIMIT ? OFFSET ?";
+        List<WiseSaying> ls = new ArrayList<>();
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+
+            psmt.setInt(1,page.getPageSize());
+            psmt.setInt(2,(page.getPageNo()-1)*page.getPageSize());
+            ResultSet rs = psmt.executeQuery();
+
+            while(rs.next()){
+                WiseSaying w = new WiseSaying(
+                        rs.getInt("id"),
+                        rs.getString("content"),
+                        rs.getString("author")
+                );
+                ls.add(w);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return ls;
     }
 
     @Override
     public List<WiseSaying> findAll() {
-        String sql = "SELECT * FROM wisesaying";
+        String sql = "SELECT * FROM wisesaying ORDER BY id DESC";
         List<WiseSaying> ls = new ArrayList<>();
         try(Connection conn = dbConnector.getConnection();
             PreparedStatement psmt = conn.prepareStatement(sql)){
@@ -67,7 +88,7 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public WiseSaying findWiseSayingById(int id) {
-        String sql = "SELECT * FROM wisesaying WHERE id = ?";
+        String sql = "SELECT * FROM wisesaying WHERE id = ? ";
         try(Connection conn = dbConnector.getConnection();
             PreparedStatement psmt = conn.prepareStatement(sql)){
             ResultSet rs = psmt.executeQuery();
