@@ -89,6 +89,7 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
         String sql = "SELECT * FROM wisesaying WHERE id = ? ";
         try(Connection conn = dbConnector.getConnection();
             PreparedStatement psmt = conn.prepareStatement(sql)){
+            psmt.setInt(1,id);
             ResultSet rs = psmt.executeQuery();
             if(rs.next()){
                 return new WiseSaying(
