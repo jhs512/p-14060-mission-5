@@ -121,7 +121,31 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public List<WiseSaying> findKeywordList(String keywordType, String keyword, Page page) {
-        return List.of();
+        String sql = "SELECT * FROM wisesaying WHERE " + keywordType + " Like ? ORDER BY id DESC LIMIT ? OFFSET ?";
+
+        List<WiseSaying> ls = new ArrayList<>();
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+
+
+            psmt.setString(1,"%" + keyword + "%");
+            psmt.setInt(2,page.getPageSize());
+            psmt.setInt(3,(page.getPageNo()-1)*page.getPageSize());
+            ResultSet rs = psmt.executeQuery();
+
+            while(rs.next()){
+                WiseSaying w = new WiseSaying(
+                        rs.getInt("id"),
+                        rs.getString("content"),
+                        rs.getString("author")
+                );
+                ls.add(w);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return ls;
     }
 
     @Override
