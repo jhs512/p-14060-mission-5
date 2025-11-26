@@ -126,7 +126,17 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public void update(WiseSaying w, String newContent, String newAuthor) {
+        String sql = "UPDATE wisesaying SET  author = ? , content = ? WHERE id = ? ";
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+            psmt.setString(1,newAuthor);
+            psmt.setString(2,newContent);
+            psmt.setInt(3,w.getId());
+            int rs = psmt.executeUpdate();
 
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void truncateTable() {
