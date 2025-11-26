@@ -2,12 +2,35 @@ package com.back.domain.wiseSaying.repository;
 
 import com.back.domain.Page;
 import com.back.domain.wiseSaying.entity.WiseSaying;
+import com.back.standard.util.DBConnector;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 
 public class WiseSayingDbRepository implements WiseSayingRepository {
+    private final DBConnector dbConnector;
+
+    public WiseSayingDbRepository(){
+        dbConnector = new DBConnector("localhost", "root", "lldj123414", "wisesaying");
+    }
+
     @Override
     public void create(WiseSaying w) {
+        String sql = "INSERT INTO wisesaying SET author = ?, content = ? ";
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+            psmt.setString(1,w.getAuthor());
+            psmt.setString(2,w.getContent());
+            int rs = psmt.executeUpdate();
+            w.setId(rs);
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return ;
 
     }
 
@@ -18,11 +41,30 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public List<WiseSaying> findAll() {
+        String sql = "SELECT * FROM wisesaying";
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+            ResultSet rs = psmt.executeQuery();
+            //objectmapper jackson
+            System.out.println("sdfsdfsdfsdsdf");
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
         return List.of();
     }
 
     @Override
     public WiseSaying findWiseSayingById(int id) {
+        String sql = "SELECT * FROM wisesaying WHERE id = ?";
+        try(Connection conn = dbConnector.getConnection();
+            PreparedStatement psmt = conn.prepareStatement(sql)){
+            ResultSet rs = psmt.executeQuery();
+            //objectmapper jackson
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
         return null;
     }
 
@@ -38,6 +80,10 @@ public class WiseSayingDbRepository implements WiseSayingRepository {
 
     @Override
     public void update(WiseSaying w, String newContent, String newAuthor) {
+
+    }
+
+    public void truncateTable() {
 
     }
 }
