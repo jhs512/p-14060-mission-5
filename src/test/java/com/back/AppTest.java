@@ -1,5 +1,8 @@
 package com.back;
 
+import com.back.domain.wiseSaying.repository.WiseSayingDbRepository;
+import com.back.domain.wiseSaying.repository.WiseSayingRepository;
+import com.back.standard.util.DBConnector;
 import com.back.standard.util.FileUtil;
 import com.back.standard.util.TestUtil;
 import org.junit.jupiter.api.*;
@@ -11,10 +14,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AppTest {
     private static final String tempPath = "db/wiseSaying";
+    private final WiseSayingDbRepository wiseSayingDbRepository = new WiseSayingDbRepository();
 
     @AfterEach
     void rmNewFileDIr(){
         FileUtil.deleteFiles(tempPath);
+        wiseSayingDbRepository.truncateTable();
     }
 
 
@@ -249,5 +254,4 @@ class AppTest {
                 .doesNotContain("2 / 작자미상 2 / 명언 2")
                 .doesNotContain("1 / 작자미상 1 / 명언 1");
     }
-
 }

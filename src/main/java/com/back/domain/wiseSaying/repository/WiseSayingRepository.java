@@ -19,4 +19,5 @@ public interface WiseSayingRepository {
     List<WiseSaying> findKeywordList(String keywordType, String keyword, Page page);
 
     void update(WiseSaying w, String newContent, String newAuthor);
+
 }

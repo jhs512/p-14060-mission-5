@@ -1,1 +1,1 @@
-rootProject.name = "14060-mission-4"
+rootProject.name = "WiseSaying"
